@@ -1406,9 +1406,9 @@
       editorContent.innerHTML = "";
     });
 
-    document.getElementById("new-duel").addEventListener("click", () => {
+    document.getElementById("new-duel").addEventListener("click", async () => {
       const starterName = `Jugador ${nextFirstPlayerIndex + 1}`;
-      const confirmed = window.confirm(`¿Empezar un duelo nuevo? ${starterName} comenzará. Se reiniciarán los puntos de vida, los monstruos, las cartas Mágicas/Trampas, los contadores y las fases.`);
+      const confirmed = await window.PWADialogs.confirm(`¿Empezar un duelo nuevo? ${starterName} comenzará. Se reiniciarán los puntos de vida, los monstruos, las cartas Mágicas/Trampas, los contadores y las fases.`);
       if (!confirmed) return;
       gameState = newGameState(nextFirstPlayerIndex);
       toolResult.textContent = "Nuevo duelo. ¡Que comience el juego!";
