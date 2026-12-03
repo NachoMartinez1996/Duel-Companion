@@ -2,12 +2,13 @@
  * Duel Companion - Service Worker
  * Incrementá CACHE_NAME en la siguiente publicación para renovar la caché offline.
  */
-const CACHE_NAME = "duel-companion-v1.0.2";
+const CACHE_NAME = "duel-companion-v1.0.3";
 const APP_BASE = new URL("./", self.registration.scope);
 const APP_SHELL = [
   APP_BASE.href,
   new URL("index.html", APP_BASE).href,
-  new URL("pwa-update.js?v=1", APP_BASE).href,
+  new URL("pwa-update.js?v=2", APP_BASE).href,
+  new URL("pwa-dialogs.js?v=1", APP_BASE).href,
   new URL("manifest.webmanifest", APP_BASE).href,
   new URL("icons/icon-192.png", APP_BASE).href,
   new URL("icons/icon-512.png", APP_BASE).href
