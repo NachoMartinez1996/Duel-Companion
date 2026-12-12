@@ -2,7 +2,7 @@
  * Duel Companion - Service Worker
  * Incrementá CACHE_NAME en la siguiente publicación para renovar la caché offline.
  */
-const CACHE_NAME = "duel-companion-v1.0.4";
+const CACHE_NAME = "duel-companion-v1.0.5";
 const APP_BASE = new URL("./", self.registration.scope);
 const APP_SHELL = [
   APP_BASE.href,
@@ -17,7 +17,7 @@ const APP_SHELL = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map(url => new Request(url, {cache:'reload'}))))
       
   );
 });
