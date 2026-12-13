@@ -2,11 +2,12 @@
  * Duel Companion - Service Worker
  * Incrementá CACHE_NAME en la siguiente publicación para renovar la caché offline.
  */
-const CACHE_NAME = "duel-companion-v1.0.12";
+const CACHE_NAME = "duel-companion-v1.0.13";
 const APP_BASE = new URL("./", self.registration.scope);
 const APP_SHELL = [
   APP_BASE.href,
   new URL("index.html", APP_BASE).href,
+  new URL("pwa-contact.js?v=1", APP_BASE).href,
   new URL("pwa-update.js?v=2", APP_BASE).href,
   new URL("pwa-dialogs.js?v=1", APP_BASE).href,
   new URL("manifest.webmanifest", APP_BASE).href,
@@ -76,4 +77,4 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Actualizar estos datos en cada publicación.
-self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.0.12","notes":"Ahora podés exportar e importar tu duelo, con validación y confirmación antes de reemplazarlo. Se corrigió la recuperación del jugador en turno."});});
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.0.13","notes":"Agregamos Contacto y sugerencias para enviar ideas, consultas o informes de errores con el nombre y la versión de la aplicación."});});
