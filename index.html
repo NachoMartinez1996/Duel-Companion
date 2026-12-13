@@ -478,7 +478,7 @@
       <p id="tool-result" class="tool-result" aria-live="polite">Los resultados aparecerán acá.</p>
     </section>
 
-    <div class="pwa-appearance"><span>Apariencia</span><div role="group" aria-label="Apariencia"><button type="button" data-pwa-appearance-choice="light" aria-pressed="false">☀ Claro</button><button type="button" data-pwa-appearance-choice="dark" aria-pressed="true">☾ Oscuro</button><button type="button" data-pwa-appearance-choice="system" aria-pressed="false">◐ Sistema</button></div></div><p class="footer app-version">Versión 1.0.11</p><div class="pwa-share-entry"><button id="pwa-share-open" type="button">↗ Compartir aplicación</button></div><p id="save-status" class="footer" aria-live="polite">Partida guardada en este dispositivo.</p>
+    <div class="pwa-appearance"><span>Apariencia</span><div role="group" aria-label="Apariencia"><button type="button" data-pwa-appearance-choice="light" aria-pressed="false">☀ Claro</button><button type="button" data-pwa-appearance-choice="dark" aria-pressed="true">☾ Oscuro</button><button type="button" data-pwa-appearance-choice="system" aria-pressed="false">◐ Sistema</button></div></div><p class="footer app-version">Versión 1.0.12</p><div class="pwa-share-entry"><button id="pwa-share-open" type="button">↗ Compartir aplicación</button></div><details class="footer" style="max-width:100%;margin:.5rem auto"><summary style="cursor:pointer">Copia de seguridad del duelo</summary><p>Guardá los puntos de vida, el campo y el turno en un archivo.</p><button type="button" id="export-duel-backup">Exportar duelo</button> <button type="button" id="import-duel-backup">Importar duelo</button><input type="file" id="duel-backup-file" accept=".json,application/json" hidden><p id="duel-backup-status" role="status" aria-live="polite"></p></details><p id="save-status" class="footer" aria-live="polite">Partida guardada en este dispositivo.</p>
   </main>
 
   <script>
@@ -697,15 +697,15 @@
       };
     }
 
-    function loadState() {
+    function loadState(rawOverride) {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const saved = JSON.parse(rawOverride ?? localStorage.getItem(STORAGE_KEY));
         if (!saved || !Array.isArray(saved.players) || saved.players.length !== 2) {
-          return newGameState();
+          return rawOverride === undefined ? newGameState() : null;
         }
         const savedTurn = saved.turn && typeof saved.turn === "object" ? saved.turn : {};
         const firstPlayerIndex = savedTurn.firstPlayerIndex === 1 ? 1 : 0;
-        const currentPlayerIndex = savedTurn.currentPlayerIndex === 1 ? 1 : firstPlayerIndex;
+        const currentPlayerIndex = [0,1].includes(savedTurn.currentPlayerIndex) ? savedTurn.currentPlayerIndex : firstPlayerIndex;
         const turnNumber = Math.max(1, numberOrZero(savedTurn.turnNumber) || 1);
         const phase = Object.hasOwn(PHASES, savedTurn.phase) ? savedTurn.phase : "draw";
         const validHistory = Array.isArray(savedTurn.phaseHistory)
@@ -729,7 +729,7 @@
         };
       } catch (error) {
         console.warn("No se pudo recuperar la partida guardada:", error);
-        return newGameState();
+        return rawOverride === undefined ? newGameState() : null;
       }
     }
 
@@ -1446,6 +1446,24 @@
       render();
     });
 
+
+    const backupStatus=document.getElementById("duel-backup-status"),backupFile=document.getElementById("duel-backup-file");
+    document.getElementById("export-duel-backup").onclick=()=>{
+      try{const blob=new Blob([JSON.stringify({format:"duel-companion-backup",version:1,state:gameState},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DuelCompanion-duelo-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);backupStatus.textContent="Archivo de duelo preparado.";}catch(e){backupStatus.textContent="No se pudo preparar el archivo.";}
+    };
+    document.getElementById("import-duel-backup").onclick=()=>backupFile.click();
+    backupFile.onchange=async e=>{
+      const file=e.target.files[0];e.target.value="";if(!file)return;
+      try{
+        if(file.size>2000000)throw Error("El archivo supera los 2 MB.");
+        const b=JSON.parse(await file.text()),st=b?.state;
+        if(b?.format!=="duel-companion-backup"||b.version!==1||!st||!Array.isArray(st.players)||st.players.length!==2||!st.players.every(p=>p&&typeof p.name==="string"&&Number.isFinite(p.lp)&&Array.isArray(p.monsters)&&p.monsters.length===5&&Array.isArray(p.spellTraps)&&p.spellTraps.length===5)||!st.turn||![0,1].includes(st.turn.firstPlayerIndex)||![0,1].includes(st.turn.currentPlayerIndex)||!Object.hasOwn(PHASES,st.turn.phase))throw Error("No es un respaldo válido de Duel Companion.");
+        const restored=loadState(JSON.stringify(st));if(!restored)throw Error("El estado no es válido.");
+        if(!await window.PWADialogs.confirm("La copia reemplazará el duelo actual. Cancelá y exportalo primero si querés conservarlo. ¿Importar?"))return;
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(restored));
+        gameState=restored;render();backupStatus.textContent="Duelo importado y recuperado.";
+      }catch(e){backupStatus.textContent="No se pudo importar: "+e.message;}
+    };
     document.querySelector(".tool-buttons").addEventListener("click", (event) => {
       const button = event.target.closest("button[data-tool]");
       if (!button) return;
