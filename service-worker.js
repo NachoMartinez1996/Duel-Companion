@@ -2,7 +2,7 @@
  * Duel Companion - Service Worker
  * Incrementá CACHE_NAME en la siguiente publicación para renovar la caché offline.
  */
-const CACHE_NAME = "duel-companion-v1.0.9";
+const CACHE_NAME = "duel-companion-v1.0.10";
 const APP_BASE = new URL("./", self.registration.scope);
 const APP_SHELL = [
   APP_BASE.href,
@@ -74,3 +74,6 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
+// Actualizar estos datos en cada publicación.
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.0.10","notes":"Ahora podés consultar qué trae una actualización antes de decidir si instalarla o dejarla para más tarde."});});
