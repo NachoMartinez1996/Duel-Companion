@@ -2,9 +2,9 @@
  * Duel Companion - Service Worker
  * Incrementá CACHE_NAME en la siguiente publicación para renovar la caché offline.
  */
-const CACHE_NAME = "duel-companion-v1.0.14";
+const CACHE_NAME = "duel-companion-v1.0.15";
 const APP_BASE = new URL("./", self.registration.scope);
-const APP_SHELL = [new URL("pwa-latest.js?v=1", APP_BASE).href,
+const APP_SHELL = [new URL("pwa-offline.js", APP_BASE).href,new URL("pwa-latest.js?v=1", APP_BASE).href,
   APP_BASE.href,
   new URL("index.html", APP_BASE).href,
   new URL("pwa-contact.js?v=1", APP_BASE).href,
@@ -77,4 +77,8 @@ self.addEventListener("fetch", (event) => {if(new URL(event.request.url).pathnam
 });
 
 // Actualizar estos datos en cada publicación.
-self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.0.14","notes":"La búsqueda comprueba la última publicación, permite saltar versiones intermedias y muestra las novedades acumuladas disponibles antes de instalar. Se conservan los datos.","history":[["1.0.13","Agregamos Contacto y sugerencias para enviar ideas, consultas o informes de errores con el nombre y la versión de la aplicación."],["1.0.14","La búsqueda comprueba la última publicación, permite saltar versiones intermedias y muestra las novedades acumuladas disponibles antes de instalar. Se conservan los datos."]]});});
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.0.15","notes":"Aviso comprobable de preparación sin conexión, recursos faltantes y funciones que requieren internet.","history":[["1.0.13","Agregamos Contacto y sugerencias para enviar ideas, consultas o informes de errores con el nombre y la versión de la aplicación."],["1.0.14","La búsqueda comprueba la última publicación, permite saltar versiones intermedias y muestra las novedades acumuladas disponibles antes de instalar. Se conservan los datos."],["1.0.15","Aviso comprobable de preparación sin conexión, recursos faltantes y funciones que requieren internet."]]});});
+
+// Protocolo de comprobación de la caché de esta versión.
+self.addEventListener('message',event=>{if(event.data?.type!=='PWA_OFFLINE_CHECK'||!event.ports[0])return;
+event.waitUntil((async()=>{const port=event.ports[0];try{const missing=[];const cache=await caches.open(CACHE_NAME);for(const path of APP_SHELL){const u=new URL(path,self.registration.scope);const response=await cache.match(u.href);if(!response||!response.ok)missing.push(u.origin===self.location.origin?decodeURIComponent(u.pathname.slice(new URL(self.registration.scope).pathname.length))+u.search:u.href);}port.postMessage({version:"1.0.15",missing});}catch{port.postMessage({version:"1.0.15",error:true});}})());});
