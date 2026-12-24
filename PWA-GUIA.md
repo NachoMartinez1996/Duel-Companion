@@ -4,6 +4,7 @@
 - Manifest válido, iconos, invitación a instalar (oculta en modo instalado), service worker y funcionamiento offline después de preparar los recursos.
 - Tema claro, oscuro y sistema, respetar preferencias y contraste. Diseño adaptable a pantallas pequeñas y grandes, orientación horizontal y vertical, teclado, foco, zoom y etiquetas accesibles.
 - Diálogos propios accesibles para decisiones; avisos breves y no bloqueantes para acciones simples. Informar éxito solo después de guardar/copiar/sincronizar realmente. No simular permisos del navegador.
+- Pie fijo con versión, Compartir y Buscar actualización visibles. Preferencias de apariencia, instalación, contacto y disponibilidad sin conexión en un menú separado; reservar el espacio real del pie y respetar el área segura para no ocultar el contenido.
 - Compartir por QR local, copiar solo enlace, compartir texto + enlace (Web Share o copia).
 
 ## Publicaciones
